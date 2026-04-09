@@ -78,7 +78,7 @@ export const contributions = mysqlTable("contributions", {
   paidDate: timestamp("paidDate"),
   status: mysqlEnum("status", ["pending", "paid", "late", "cancelled"]).default("pending").notNull(),
   daysLate: int("daysLate").default(sql`0`).notNull(),
-  fineApplied: decimal("fineApplied", { precision: 10, scale: 2 }).default(sql`0`),
+  fineApplied: decimal("fineApplied", { precision: 10, scale: 2 }).default(sql`0`).notNull(),
   notes: text("notes"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, gte, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, members, contributions, aidRequests, disbursements, fines, alerts, aidTypes, guarantees, auditLogs } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,112 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ MEMBERS ============
+
+export async function getMembersByStatus(status: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(members).where(eq(members.status, status as any));
+}
+
+export async function getMemberById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(members).where(eq(members.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllMembers() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(members).orderBy(desc(members.createdAt));
+}
+
+// ============ CONTRIBUTIONS ============
+
+export async function getContributionsByMember(memberId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(contributions).where(eq(contributions.memberId, memberId)).orderBy(desc(contributions.createdAt));
+}
+
+export async function getLateContributions() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(contributions).where(eq(contributions.status, "late" as any));
+}
+
+// ============ AID REQUESTS ============
+
+export async function getAidRequestsByMember(memberId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(aidRequests).where(eq(aidRequests.memberId, memberId)).orderBy(desc(aidRequests.createdAt));
+}
+
+export async function getAidRequestsByStatus(status: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(aidRequests).where(eq(aidRequests.status, status as any)).orderBy(desc(aidRequests.createdAt));
+}
+
+// ============ DISBURSEMENTS ============
+
+export async function getDisbursementsByStatus(status: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(disbursements).where(eq(disbursements.status, status as any)).orderBy(desc(disbursements.createdAt));
+}
+
+export async function getDisbursementById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(disbursements).where(eq(disbursements.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ============ ALERTS ============
+
+export async function getUnresolvedAlerts() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(alerts).where(eq(alerts.isResolved, false)).orderBy(desc(alerts.createdAt));
+}
+
+export async function getAlertsByMember(memberId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(alerts).where(eq(alerts.memberId, memberId)).orderBy(desc(alerts.createdAt));
+}
+
+// ============ AID TYPES ============
+
+export async function getAidTypes() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(aidTypes).where(eq(aidTypes.isActive, true));
+}
+
+// ============ FINES ============
+
+export async function getFinesByMember(memberId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(fines).where(eq(fines.memberId, memberId)).orderBy(desc(fines.createdAt));
+}
+
+// ============ AUDIT LOGS ============
+
+export async function logAudit(userId: number, action: string, entityType: string, entityId?: number, oldValues?: any, newValues?: any) {
+  const db = await getDb();
+  if (!db) return;
+  
+  await db.insert(auditLogs).values({
+    userId,
+    action,
+    entityType,
+    entityId,
+    oldValues,
+    newValues,
+  });
+}
