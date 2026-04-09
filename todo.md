@@ -4,10 +4,10 @@
 - [x] Créer le DashboardLayout avec navigation par rôle
 - [x] Implémenter la page d'accueil (Home)
 - [x] Créer le module Gestion des Membres (liste, ajout, édition, photo/CNI)
-- [ ] Créer le module Gestion des Cotisations (suivi, retards, amendes)
-- [ ] Créer le module Gestion des Types d'Aides (paramétrage par bureau)
-- [ ] Créer le module Demandes d'Aide (soumission, vérification, approbation)
-- [ ] Créer le module Décaissements (avec double signature)
+- [x] Créer le module Gestion des Cotisations (suivi, retards, amendes)
+- [x] Créer le module Gestion des Types d'Aides (paramétrage par bureau)
+- [x] Créer le module Demandes d'Aide (soumission, vérification, approbation)
+- [x] Créer le module Décaissements (avec double signature)
 - [x] Créer le Dashboard différencié par rôle avec alertes
 - [ ] Implémenter l'upload de preuves numérisées
 - [ ] Créer la page Profil Membre
