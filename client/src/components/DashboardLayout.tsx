@@ -27,10 +27,31 @@ import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
-const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
-];
+const getMenuItems = (userRole?: string) => {
+  const baseItems = [
+    { icon: LayoutDashboard, label: "Tableau de Bord", path: "/dashboard" },
+    { icon: Users, label: "Membres", path: "/members" },
+  ];
+
+  const bureauItems = [
+    { icon: LayoutDashboard, label: "Cotisations", path: "/contributions" },
+    { icon: LayoutDashboard, label: "Demandes d'Aide", path: "/aids" },
+    { icon: LayoutDashboard, label: "Décaissements", path: "/disbursements" },
+    { icon: LayoutDashboard, label: "Rapports", path: "/reports" },
+  ];
+
+  const adminItems = [
+    { icon: LayoutDashboard, label: "Paramètres", path: "/settings" },
+  ];
+
+  if (userRole === "admin") {
+    return [...baseItems, ...bureauItems, ...adminItems];
+  }
+  if (["president", "treasurer", "secretary"].includes(userRole || "")) {
+    return [...baseItems, ...bureauItems];
+  }
+  return baseItems;
+};
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
 const DEFAULT_WIDTH = 280;
@@ -112,6 +133,7 @@ function DashboardLayoutContent({
   const isCollapsed = state === "collapsed";
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const menuItems = getMenuItems(user?.role);
   const activeMenuItem = menuItems.find(item => item.path === location);
   const isMobile = useIsMobile();
 
@@ -159,7 +181,7 @@ function DashboardLayoutContent({
           className="border-r-0"
           disableTransition={isResizing}
         >
-          <SidebarHeader className="h-16 justify-center">
+          <SidebarHeader className="h-16 justify-center border-b">
             <div className="flex items-center gap-3 px-2 transition-all w-full">
               <button
                 onClick={toggleSidebar}
@@ -170,8 +192,8 @@ function DashboardLayoutContent({
               </button>
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-semibold tracking-tight truncate">
-                    Navigation
+                  <span className="font-semibold tracking-tight truncate text-primary">
+                    RÉUNION
                   </span>
                 </div>
               ) : null}
